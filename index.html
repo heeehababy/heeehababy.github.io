@@ -3,8 +3,6 @@
 <meta name="description" content="heeehababy 寢具選品：四季被、冬被、雙人加大床組、兒童被、睡袋、毛毯與枕頭，線上挑選加入購物車，LINE 下單。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>heeehababy 寢具選品</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, natural, linen-and-oak home store; unhurried and warm
    IDEA: a printed home-goods catalogue on oatmeal paper, photos first, fine rules
@@ -18,15 +16,15 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.brand{font-family:"Noto Serif TC",serif;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
 .brand{font-size:21px;letter-spacing:.01em;margin-right:auto}
-.brand small{font:400 13px "Noto Sans TC",sans-serif;color:var(--mut);margin-left:8px}
+.brand small{font:400 13px -apple-system,"PingFang TC",sans-serif;color:var(--mut);margin-left:8px}
 .cartbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:none;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 .cartbtn b{background:var(--ink);color:var(--on);border-radius:999px;min-width:24px;padding:0 6px;font-size:13px;line-height:22px;text-align:center}
 .hero{padding:clamp(28px,5vw,56px) 0 clamp(18px,3vw,28px)}
@@ -49,9 +47,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb,var(--paper) 80%,transparent);cursor:pointer;font-size:18px;opacity:.9}
 .nav.p{left:8px}.nav.n{right:8px}
 .dots{display:flex;gap:6px}
-.dots button{width:42px;aspect-ratio:1;border-radius:4px;overflow:hidden;padding:0;border:1px solid transparent;background:none;cursor:pointer;opacity:.6}
-.dots button[aria-current=true]{opacity:1;border-color:var(--ink)}
-.dots img{width:100%;height:100%;object-fit:cover;display:block}
+.dots{justify-content:center}.dots button{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.dots button::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots button[aria-current=true]::after{background:var(--ink)}
+
 .meta{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .new{color:var(--warm);border:1px solid currentColor;border-radius:999px;padding:0 8px;font-size:12px}
 .card h3{font-size:19px;line-height:1.35;margin:0}
@@ -168,7 +166,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'NT$'+n.toLocaleString('en-US');
 const sz=(u,w)=>/store-assets\.com/.test(u)?u.replace(/width=\d+/,'width='+w):u;
-const PAGE=24;let shown=PAGE,LIST=[];
+const PAGE=12;let shown=PAGE,LIST=[];
 const FREE=4500;
 const order=['全部','新品','門市精選','四季被','冬被','雙人加大','兒童專區','薄被','毛毯','枕頭抱枕','床墊・沙發墊'];
 const present=new Set(P.map(p=>p.c));
@@ -179,8 +177,8 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem('hb_cart')||'[]').filter(x=
 const save=()=>{try{localStorage.setItem('hb_cart',JSON.stringify(cart))}catch(e){}};
 const inCat=(p,c)=>c==='全部'||(c==='新品'?p.nw:c==='門市精選'?p.hp:p.c===c);
 function card(p,i){
-    const imgs=p.i.map((s,k)=>`<img ${k?'data-src':'src'}="${esc(sz(s,640))}" alt="${esc(p.n)}，第 ${k+1} 張" loading="lazy" decoding="async" width="640" height="800">`).join('');
-  const dots=p.i.length>1?`<div class="dots">${p.i.map((s,k)=>`<button type="button" data-k="${k}" aria-label="看第 ${k+1} 張"${k?'':' aria-current="true"'}><img src="${esc(sz(s,120))}" alt="" loading="lazy" decoding="async" width="42" height="42"></button>`).join('')}</div>`:'';
+    const imgs=p.i.map((s,k)=>`<img ${k?'data-src':'src'}="${esc(sz(s,560))}" alt="${esc(p.n)}，第 ${k+1} 張" loading="lazy" decoding="async" width="640" height="800">`).join('');
+  const dots=p.i.length>1?`<div class="dots">${p.i.map((s,k)=>`<button type="button" data-k="${k}" aria-label="看第 ${k+1} 張"${k?'':' aria-current="true"'}></button>`).join('')}</div>`:'';
   const sizes=p.o.length>1?`<label><div class="lab">尺寸</div><select data-r="o">${p.o.map((o,k)=>`<option value="${k}"${k===(p.d||0)?' selected':''}>${esc(o.l)}｜${fmt(o.p)}</option>`).join('')}</select></label>`:`<div><div class="lab">規格</div><div>${esc(p.o[0].l)}｜${fmt(p.o[0].p)}</div></div>`;
   const cols=p.col.length?`<div><div class="lab">花色</div><div class="cols" role="radiogroup">${p.col.map((c,k)=>`<label><input type="radio" name="c${i}" value="${k}"><span>${esc(c)}</span></label>`).join('')}</div></div>`:'';
   return `<article class="card" data-i="${i}">
