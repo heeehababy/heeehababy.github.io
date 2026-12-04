@@ -78,6 +78,7 @@ select{width:100%;font-size:15px;padding:9px 12px;min-height:44px;border:1px sol
 .add:active .bed{transform:translateY(1px)}
 @media(max-width:420px){.cartbtn .ct{display:none}}
 .hint{font-size:13px;color:var(--warm);min-height:1em;margin:0}
+.combo{border:1px solid var(--line);border-radius:10px;padding:8px 12px 12px;background:var(--paper)}.combo summary{cursor:pointer;font-weight:500;min-height:36px;display:flex;align-items:center}.combo label{display:block;margin-top:8px}.ctot{margin:10px 0 8px;font-weight:700;font-variant-numeric:tabular-nums}.add2{width:100%;border:1px solid var(--olive);background:none;color:var(--olive);border-radius:999px;min-height:44px;cursor:pointer;font-weight:500}
 .morew{text-align:center;padding:0 0 48px}.morebtn{border:1px solid var(--ink);background:none;border-radius:999px;min-height:46px;padding:0 28px;cursor:pointer}
 .card{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .empty{text-align:center;color:var(--mut);padding:60px 0}
@@ -127,7 +128,7 @@ document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLI
 <div class="wrap">
   <section class="hero">
     <h1>為家裡每一張床，挑一件柔軟的</h1>
-    <p>四季被、冬被、雙人加大床組、兒童被與睡袋，還有毛毯和枕頭。選好尺寸、花色和數量加入購物車，最後一鍵傳 LINE 給我們確認訂單。價格皆為新台幣，已含國際運費。</p>
+    <p>四季被、冬被、雙人加大床組、兒童被與睡袋，還有毛毯和枕頭；想要棉被、枕頭套加床包一整組的，可以看「床包整組」。選好尺寸、花色和數量加入購物車，最後一鍵傳 LINE 給我們確認訂單。價格皆為新台幣，已含國際運費。</p>
   </section>
   <div class="filters">
     <div class="cats" id="cats" role="toolbar" aria-label="商品分類"></div>
@@ -168,19 +169,38 @@ const fmt=n=>'NT$'+n.toLocaleString('en-US');
 const sz=(u,w)=>/store-assets\.com/.test(u)?u.replace(/width=\d+/,'width='+w):u;
 const PAGE=12;let shown=PAGE,LIST=[];
 const FREE=4500;
-const order=['全部','新品','門市精選','四季被','冬被','雙人加大','兒童專區','薄被','毛毯','枕頭抱枕','床墊・沙發墊'];
+const order=['全部','床包整組','新品','門市精選','四季被','冬被','雙人加大','兒童專區','薄被','毛毯','枕頭抱枕','床墊・沙發墊'];
 const present=new Set(P.map(p=>p.c));
-const cats=order.filter(c=>c==='全部'||(c==='新品'?P.some(p=>p.nw):c==='門市精選'?P.some(p=>p.hp):present.has(c)));
+const cats=order.filter(c=>c==='全部'||c==='床包整組'||(c==='新品'?P.some(p=>p.nw):c==='門市精選'?P.some(p=>p.hp):present.has(c)));
 let cur='全部';
 try{const h=decodeURIComponent(location.hash.slice(1));if(cats.includes(h))cur=h}catch(e){}
 let cart=[];try{cart=JSON.parse(localStorage.getItem('hb_cart')||'[]').filter(x=>P[x.i]&&P[x.i].code===x.code)}catch(e){cart=[]}
 const save=()=>{try{localStorage.setItem('hb_cart',JSON.stringify(cart))}catch(e){}};
-const inCat=(p,c)=>c==='全部'||(c==='新品'?p.nw:c==='門市精選'?p.hp:p.c===c);
+const inCat=(p,c)=>c==='全部'||(c==='新品'?p.nw:c==='門市精選'?p.hp:c==='床包整組'?comboOK(p):p.c===c);
+const isQ=l=>/棉被|冬被|薄被|微厚被|微厚款|四季被|可舖可蓋|整組/.test(l)&&!/枕|床墊|墊被|床包|被套/.test(l);
+const szKey=l=>/^KK/.test(l)?'KK':/^K[\s加]/.test(l)?'K':/^Q|雙人/.test(l)?'Q':'S';
+const SHEETS=['M1602MA','M1511FL','M1603MA'].map(code=>P.findIndex(p=>p.code===code)).filter(i=>i>=0);
+const KCOL={M1602MA:['米白色','純白色','奶油色','淺灰色','深灰色'],M1603MA:['純白色','米白色','深灰色']};
+const SHEETOPTS=[];SHEETS.forEach(si=>{const s=P[si];s.o.forEach((o,oi)=>{if(/枕/.test(o.l))return;const k=szKey(o.l);s.col.forEach((cn,ci)=>{if(k==='K'&&KCOL[s.code]&&!KCOL[s.code].includes(cn))return;SHEETOPTS.push({si,o:oi,c:ci,k,l:s.n.replace(/^(maatila|FLORA) /,'')+'｜'+cn,p:o.p})})})});
+const comboOK=p=>!SHEETS.includes(P.indexOf(p))&&p.c!=='床墊・沙發墊'&&p.o.some(o=>isQ(o.l));
+const qOpts=p=>p.o.map((o,k)=>[o,k]).filter(([o])=>isQ(o.l));
+const pcOpt=p=>{const a=p.o.map((o,k)=>[o,k]).filter(([o])=>/枕頭套/.test(o.l));return a.find(([o])=>/50/.test(o.l))||a[0]};
+const sheetHTML=k=>{const L=SHEETOPTS.map((x,j)=>[x,j]).filter(([x])=>x.k===k);return '<option value="">不需要床包</option>'+L.map(([x,j],n)=>`<option value="${j}"${n===0?' selected':''}>${esc(x.l)}｜${fmt(x.p)}</option>`).join('')};
+function comboTotal(c,p){const q=+c.querySelector('[data-cq]').value,pc=pcOpt(p),pn=c.querySelector('[data-cp]')?+c.querySelector('[data-cp]').value:0,sv=c.querySelector('[data-cs]').value;let t=p.o[q].p+(pc?pc[0].p*pn:0)+(sv!==''?SHEETOPTS[+sv].p:0);c.querySelector('[data-ct]').textContent='整組小計 '+fmt(t);}
+
 function card(p,i){
     const imgs=p.i.map((s,k)=>`<img ${k?'data-src':'src'}="${esc(sz(s,560))}" alt="${esc(p.n)}，第 ${k+1} 張" loading="lazy" decoding="async" width="640" height="800">`).join('');
   const dots=p.i.length>1?`<div class="dots">${p.i.map((s,k)=>`<button type="button" data-k="${k}" aria-label="看第 ${k+1} 張"${k?'':' aria-current="true"'}></button>`).join('')}</div>`:'';
   const sizes=p.o.length>1?`<label><div class="lab">尺寸</div><select data-r="o">${p.o.map((o,k)=>`<option value="${k}"${k===(p.d||0)?' selected':''}>${esc(o.l)}｜${fmt(o.p)}</option>`).join('')}</select></label>`:`<div><div class="lab">規格</div><div>${esc(p.o[0].l)}｜${fmt(p.o[0].p)}</div></div>`;
   const cols=p.col.length?`<div><div class="lab">花色</div><div class="cols" role="radiogroup">${p.col.map((c,k)=>`<label><input type="radio" name="c${i}" value="${k}"><span>${esc(c)}</span></label>`).join('')}</div></div>`:'';
+  const qo=comboOK(p)?qOpts(p):[];const pc=comboOK(p)?pcOpt(p):null;
+  const combo=qo.length?`<details class="combo"${cur==='床包整組'?' open':''}><summary>整組搭配：棉被＋枕頭套＋床包</summary>
+   <label><div class="lab">棉被</div><select data-cq>${qo.map(([o,k])=>`<option value="${k}">${esc(o.l)}｜${fmt(o.p)}</option>`).join('')}</select></label>
+   ${pc?`<label><div class="lab">枕頭套（同花色）</div><select data-cp>${[0,1,2].map(n=>`<option value="${n}"${n===1?' selected':''}>${n?`${esc(pc[0].l)} × ${n}｜${fmt(pc[0].p*n)}`:'不需要'}</option>`).join('')}</select></label>`:''}
+   <label><div class="lab">床包（素色，依棉被尺寸列出）</div><select data-cs>${sheetHTML(szKey(qo[0][0].l))}</select></label>
+   <p class="sm">床包為韓國尺寸素色款，可挑和棉被相近的顏色；兒童被建議搭單人床包。</p>
+   <div class="ctot" data-ct></div>
+   <button class="add2" type="button">整組加入購物車</button></details>`:'';
   return `<article class="card" data-i="${i}">
   <div class="gal"><div class="track" tabindex="0" aria-label="${esc(p.n)} 照片">${imgs}</div>${p.i.length>1?'<button class="nav p" type="button" aria-label="上一張">‹</button><button class="nav n" type="button" aria-label="下一張">›</button>':''}</div>
   ${dots}
@@ -192,7 +212,7 @@ function card(p,i){
   <div class="opt">${sizes}${cols}
    <div class="buy"><div class="qty"><button type="button" data-q="-1" aria-label="減少">−</button><output>1</output><button type="button" data-q="1" aria-label="增加">+</button></div>
    <button class="add" type="button">加入購物車</button></div>
-   <p class="hint" data-h aria-live="polite"></p></div>
+   <p class="hint" data-h aria-live="polite"></p>${combo}</div>
   </article>`;
 }
 function render(){
@@ -204,8 +224,10 @@ function render(){
   $('count').textContent=`共 ${list.length} 款`;
   $('empty').hidden=list.length>0;
   $('more').hidden=shown>=list.length;
+  initCombo();
 }
-function more(){if(shown>=LIST.length)return;const add=LIST.slice(shown,shown+PAGE);shown+=add.length;$('grid').insertAdjacentHTML('beforeend',add.map(([p,i])=>card(p,i)).join(''));$('more').hidden=shown>=LIST.length;}
+function more(){if(shown>=LIST.length)return;const add=LIST.slice(shown,shown+PAGE);shown+=add.length;$('grid').insertAdjacentHTML('beforeend',add.map(([p,i])=>card(p,i)).join(''));$('more').hidden=shown>=LIST.length;initCombo();}
+function initCombo(){document.querySelectorAll('.card').forEach(c=>{if(c.dataset.ci)return;c.dataset.ci=1;if(c.querySelector('[data-cq]'))comboTotal(c,P[+c.dataset.i])})}
 function wake(c){c.querySelectorAll('img[data-src]').forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src')})}
 const kOf=t=>Math.round(t.scrollLeft/Math.max(1,t.clientWidth));
 function go(c,k){wake(c);const t=c.querySelector('.track'),n=t.children.length;t.scrollTo({left:((k%n)+n)%n*t.clientWidth})}
@@ -245,6 +267,15 @@ $('grid').addEventListener('click',e=>{
   const d=e.target.closest('.dots button');if(d){go(c,+d.dataset.k);return}
   if(e.target.closest('.nav.p')){go(c,kOf(t)-1);return}if(e.target.closest('.nav.n')){go(c,kOf(t)+1);return}
   const q=e.target.closest('[data-q]');if(q){const o=c.querySelector('.qty output');o.textContent=Math.max(1,Math.min(99,+o.textContent+ +q.dataset.q));return}
+  if(e.target.closest('.add2')){
+    const h=c.querySelector('[data-h]');let ci=null;
+    if(p.col.length){const r=c.querySelector('.cols input:checked');if(!r){h.textContent='請先在上方選擇棉被花色';c.querySelector('.cols').scrollIntoView({block:'center'});return}ci=+r.value}
+    h.textContent='';const put=(i2,o2,c2,q2)=>{if(q2<1)return;const ex=cart.find(x=>x.i===i2&&x.o===o2&&x.c===c2);if(ex)ex.q=Math.min(99,ex.q+q2);else cart.push({i:i2,code:P[i2].code,o:o2,c:c2,q:q2})};
+    put(i,+c.querySelector('[data-cq]').value,ci,1);
+    const pc=pcOpt(p),cp=c.querySelector('[data-cp]');if(pc&&cp)put(i,pc[1],ci,+cp.value);
+    const sv=c.querySelector('[data-cs]').value;if(sv!==''){const x=SHEETOPTS[+sv];put(x.si,x.o,x.c,1)}
+    save();drawCart();toast('整組已加入購物車：'+p.n);return;
+  }
   if(e.target.closest('.add')){
     const h=c.querySelector('[data-h]');const sel=c.querySelector('select[data-r=o]');const oi=sel?+sel.value:0;
     let ci=null;if(p.col.length){const r=c.querySelector('.cols input:checked');if(!r){h.textContent='請先選擇花色';return}ci=+r.value}
@@ -253,7 +284,7 @@ $('grid').addEventListener('click',e=>{
     save();drawCart();toast(`已加入購物車：${p.n}`);
   }
 });
-$('grid').addEventListener('change',e=>{if(e.target.matches('select[data-r=o]')){const c=e.target.closest('.card'),p=P[+c.dataset.i];c.querySelector('[data-pr]').innerHTML=fmt(p.o[+e.target.value].p)+'<small> ・依尺寸</small>'}if(e.target.matches('.cols input')){const h=e.target.closest('.card').querySelector('[data-h]');h.textContent=''}});
+$('grid').addEventListener('change',e=>{if(e.target.matches('[data-cq],[data-cp],[data-cs]')){const c=e.target.closest('.card'),p=P[+c.dataset.i];if(e.target.matches('[data-cq]'))c.querySelector('[data-cs]').innerHTML=sheetHTML(szKey(p.o[+e.target.value].l));comboTotal(c,p);return}if(e.target.matches('select[data-r=o]')){const c=e.target.closest('.card'),p=P[+c.dataset.i];c.querySelector('[data-pr]').innerHTML=fmt(p.o[+e.target.value].p)+'<small> ・依尺寸</small>'}if(e.target.matches('.cols input')){const h=e.target.closest('.card').querySelector('[data-h]');h.textContent=''}});
 $('grid').addEventListener('keydown',e=>{const t=e.target.closest('.track');if(!t)return;const c=t.closest('.card');if(e.key==='ArrowRight'){e.preventDefault();go(c,kOf(t)+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(c,kOf(t)-1)}});
 $('grid').addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('track'))return;wake(t.closest('.card'));const k=kOf(t);t.closest('.card').querySelectorAll('.dots button').forEach((b,j)=>b.setAttribute('aria-current',j===k))},true);
 $('more').onclick=more;
